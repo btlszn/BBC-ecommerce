@@ -1,0 +1,75 @@
+:root {
+    --bbc-purple-dark: #4c1d95;
+    --bbc-purple: #7c3aed;
+    --bbc-purple-hover: #6d28d9;
+    --bbc-purple-soft: #f3e8ff;
+    --bbc-lavender-bg: #f6f3ff;
+    --bbc-text-dark: #1e1b4b;
+}
+
+body {
+    background: linear-gradient(180deg, #f5f0ff 0%, #faf8ff 100%);
+    color: var(--bbc-text-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.bbc-navbar {
+    background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 55%, #7e22ce 100%);
+    box-shadow: 0 8px 24px rgba(76, 29, 149, 0.18);
+}
+
+.bbc-card {
+    background: #ffffff;
+    border: 1px solid rgba(124, 58, 237, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(76, 29, 149, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bbc-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(109, 40, 217, 0.12);
+}
+
+.btn-bbc {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    border: none;
+    color: #fff;
+}
+
+.btn-bbc:hover {
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+    color: #fff;
+}
+
+.btn-outline-bbc {
+    border: 1.5px solid #7c3aed;
+    color: #6d28d9;
+    background: transparent;
+}
+
+.btn-outline-bbc:hover {
+    background: #7c3aed;
+    color: #fff;
+}
+
+.text-bbc {
+    color: #6d28d9;
+}
+
+.badge-bbc-soft {
+    background-color: var(--bbc-purple-soft);
+    color: #5b21b6;
+    font-weight: 600;
+}
+
+.bbc-hero {
+    background: linear-gradient(120deg, rgba(124, 58, 237, 0.12), rgba(192, 132, 252, 0.18));
+    border: 1px solid rgba(124, 58, 237, 0.16);
+    border-radius: 20px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.2);
+}

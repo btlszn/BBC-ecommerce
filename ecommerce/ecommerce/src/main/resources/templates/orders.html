@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${config.storeName} + ' - Siparişlerim'">Siparişlerim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/bbc-theme.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bbc-navbar py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" th:href="@{/shop}" th:text="${config.storeName}">BBC Store</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/profile}" class="btn btn-outline-light btn-sm rounded-pill px-3">Profilim</a>
+            <a th:href="@{/shop}" class="btn btn-outline-light btn-sm rounded-pill px-3">Mağaza</a>
+            <a th:href="@{/cart}" class="btn btn-outline-light btn-sm rounded-pill px-3">Sepetim</a>
+            <a th:href="@{/logout}" class="btn btn-light btn-sm rounded-pill px-3 text-bbc fw-semibold">Çıkış</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h3 class="fw-bold text-bbc mb-3">Sipariş Geçmişim</h3>
+    <div th:if="${success}" class="alert alert-success py-2 rounded-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger py-2 rounded-3" th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="bbc-card p-5 text-center">
+        <p class="text-muted mb-0">Henüz oluşturulmuş bir siparişiniz yok.</p>
+    </div>
+
+    <div class="bbc-card p-4 mb-3" th:each="order : ${orders}">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 border-bottom">
+            <div>
+                <span class="fw-bold text-bbc" th:text="'Sipariş #' + ${order.orderNumber}">ORD</span>
+                <span class="badge badge-bbc-soft rounded-pill px-3 py-1 ms-2" th:text="${order.status.label}">Durum</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-bbc" th:text="'Toplam: ' + ${#numbers.formatDecimal(order.finalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</span>
+                <form th:if="${order.status.name() == 'PENDING' || order.status.name() == 'CONFIRMED' || order.status.name() == 'PREPARING'}"
+                      th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">İptal Et</button>
+                </form>
+            </div>
+        </div>
+        <div class="pt-3">
+            <div class="small text-muted mb-2">
+                <strong>Ödeme:</strong> <span th:text="${order.paymentMethod}"></span> |
+                <strong>Kargo:</strong> <span th:text="${order.shippingMethod}"></span> (<span th:text="${order.shippingCost} + ' ₺'"></span>) |
+                <strong>Adres:</strong> <span th:text="${order.shippingAddress}"></span>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0 d-flex justify-content-between bg-transparent" th:each="item : ${order.items}">
+                    <span th:text="${item.product.name} + ' x ' + ${item.quantity}">Ürün x 1</span>
+                    <span class="fw-semibold" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0 ₺</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

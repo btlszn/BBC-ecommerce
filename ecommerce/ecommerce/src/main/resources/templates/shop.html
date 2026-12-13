@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${config.storeName} + ' - Mağaza'">BBC Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/bbc-theme.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bbc-navbar py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" th:href="@{/shop}" th:text="${config.storeName}">BBC Store</a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a th:href="@{/profile}" class="btn btn-outline-light btn-sm rounded-pill px-3" th:text="${customer.fullName}">Profilim</a>
+            <a th:href="@{/orders}" class="btn btn-outline-light btn-sm rounded-pill px-3">Siparişlerim</a>
+            <a th:href="@{/cart}" class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-bbc">
+                Sepetim (<span th:text="${cartCount}">0</span>)
+            </a>
+            <a th:href="@{/logout}" class="btn btn-sm rounded-pill px-3" style="background: rgba(255,255,255,0.18); color: #fff;">Çıkış</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="bbc-hero p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div>
+            <h4 class="fw-bold text-bbc mb-1" th:text="${config.storeName} + ' Kataloğu'">BBC Store Kataloğu</h4>
+            <p class="text-muted small mb-0" th:text="${config.freeShippingThreshold} + ' ₺ ve üzeri standart kargo fırsatlarını kaçırma!'"></p>
+        </div>
+        <span class="badge badge-bbc-soft px-3 py-2 rounded-pill" th:text="${#lists.size(products)} + ' ürün listeleniyor'">0 ürün</span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success py-2 rounded-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger py-2 rounded-3" th:text="${error}"></div>
+
+    <div class="bbc-card p-3 mb-4">
+        <form th:action="@{/shop}" method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control rounded-3" placeholder="Ürün adına göre ara...">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select rounded-3">
+                    <option value="ALL" th:selected="${selectedCategory == 'ALL'}">Tüm Kategoriler</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"
+                            th:selected="${selectedCategory == cat.name}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" step="0.01" name="minPrice" th:value="${minPrice}" class="form-control rounded-3" placeholder="Min ₺">
+            </div>
+            <div class="col-md-2">
+                <input type="number" step="0.01" name="maxPrice" th:value="${maxPrice}" class="form-control rounded-3" placeholder="Max ₺">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-bbc w-100 rounded-3 fw-semibold">Ara</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(products)}" class="bbc-card p-5 text-center">
+        <p class="text-muted mb-2">Aradığınız kriterlere uygun ürün bulunamadı.</p>
+        <a th:href="@{/shop}" class="btn btn-outline-bbc btn-sm rounded-pill px-3">Filtreleri Temizle</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4" th:each="product : ${products}">
+            <div class="bbc-card h-100 overflow-hidden d-flex flex-column">
+                <img th:src="${product.imageUrl}" style="height: 210px; width: 100%; object-fit: cover;" alt="Ürün">
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge badge-bbc-soft rounded-pill px-3 py-1" th:text="${product.category}">Kategori</span>
+                        <span class="small fw-semibold" th:classappend="${product.stock > 0 ? 'text-success' : 'text-danger'}"
+                              th:text="${product.stock > 0 ? 'Stok: ' + product.stock : 'Tükendi'}"></span>
+                    </div>
+                    <h5 class="fw-bold mb-1" th:text="${product.name}">Ürün Adı</h5>
+                    <p class="text-muted small flex-grow-1" th:text="${product.description}">Açıklama</p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="fs-5 fw-bold text-bbc"
+                              th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA')} + ' ' + ${config.currency}">0 ₺</span>
+                        <form th:if="${product.stock > 0}" th:action="@{/cart/add}" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <input type="number" name="quantity" value="1" min="1" th:max="${product.stock}"
+                                   class="form-control form-control-sm rounded-3" style="width: 60px;">
+                            <button type="submit" class="btn btn-bbc btn-sm rounded-3 px-3">Sepete Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
